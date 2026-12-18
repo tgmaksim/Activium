@@ -153,6 +153,9 @@ class SettingsPage(param: String? = null) : MainFragment(param) {
             resources.getQuantityString(R.plurals.last_marks_label, value.toInt(), value.toInt())
         }
 
+        checkScheduleSettings()
+        checkLastMarksSettings()
+
         ui.settingsShowNullSubjectMarks.isChecked = settings.showNullSubjectMarks
         ui.settingsShowNullSubjectMarks.visibility = View.VISIBLE
 
@@ -295,6 +298,13 @@ class SettingsPage(param: String? = null) : MainFragment(param) {
             slider.values = listOf(-before.toFloat(), after.toFloat())
         }
 
+        checkScheduleSettings()
+    }
+
+    private fun checkScheduleSettings() {
+        val left = ui.settingsScheduleRange.values.first().toInt()
+        val right = ui.settingsScheduleRange.values.last().toInt()
+
         ui.settingsScheduleStatus.visibility = if (-left > 7 || right > 14) View.VISIBLE else View.GONE
     }
 
@@ -310,7 +320,11 @@ class SettingsPage(param: String? = null) : MainFragment(param) {
             slider.value = 1f
         }
 
-        ui.settingsLastMarksStatus.visibility = if (value > 7) View.VISIBLE else View.GONE
+        checkLastMarksSettings()
+    }
+
+    private fun checkLastMarksSettings() {
+        ui.settingsLastMarksStatus.visibility = if (ui.settingsLastMarksPeriod.value > 7) View.VISIBLE else View.GONE
     }
 
     /**
@@ -327,6 +341,9 @@ class SettingsPage(param: String? = null) : MainFragment(param) {
         }
         ui.childrenError.setOnClickListener {
             settingsViewModel.loadChildren()
+        }
+        ui.referralError.setOnClickListener {
+            settingsViewModel.loadReferralParams()
         }
 
         // Нажатие на кнопку обновления

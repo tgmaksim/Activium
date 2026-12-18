@@ -42,24 +42,73 @@
                     android:nestedScrollingEnabled="false" />
 
                 <LinearLayout
-                    android:id="@+id/buttonRating"
                     android:layout_width="match_parent"
-                    android:layout_height="40dp"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
                     android:layout_marginVertical="10dp"
-                    android:layout_marginHorizontal="18dp"
-                    android:background="@drawable/button_bg"
-                    android:gravity="center"
-                    android:clickable="true"
-                    android:focusable="true">
+                    android:layout_marginHorizontal="8dp">
 
-                    <TextView
-                        android:id="@+id/buttonRatingText"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textStyle="bold"
-                        android:textAllCaps="true"
-                        android:textColor="@color/text_primary"
-                        android:textSize="14sp" />
+                    <LinearLayout
+                        android:id="@+id/buttonClassRating"
+                        android:layout_weight="1"
+                        android:layout_width="0dp"
+                        android:layout_height="30dp"
+                        android:layout_marginEnd="4dp"
+                        android:background="@drawable/button_bg"
+                        android:gravity="center"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <TextView
+                            android:id="@+id/buttonClassRatingText"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textStyle="bold"
+                            android:textColor="@color/text_primary"
+                            android:textSize="14sp" />
+
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/buttonSchoolRating"
+                        android:layout_weight="1"
+                        android:layout_width="0dp"
+                        android:layout_height="30dp"
+                        android:background="@drawable/button_bg"
+                        android:gravity="center"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <TextView
+                            android:id="@+id/buttonSchoolRatingText"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textStyle="bold"
+                            android:textColor="@color/text_primary"
+                            android:textSize="14sp" />
+
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/buttonGlobalRating"
+                        android:layout_weight="1"
+                        android:layout_width="0dp"
+                        android:layout_height="30dp"
+                        android:layout_marginStart="4dp"
+                        android:background="@drawable/button_bg"
+                        android:gravity="center"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <TextView
+                            android:id="@+id/buttonGlobalRatingText"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textStyle="bold"
+                            android:textColor="@color/text_primary"
+                            android:textSize="14sp" />
+
+                    </LinearLayout>
 
                 </LinearLayout>
 
@@ -68,7 +117,7 @@
                     android:layout_height="30dp"
                     android:orientation="horizontal"
                     android:padding="2dp"
-                    android:layout_marginHorizontal="18dp"
+                    android:layout_marginHorizontal="8dp"
                     android:layout_marginTop="6dp"
                     android:layout_marginBottom="10dp"
                     android:background="@drawable/marks_switch_bg">

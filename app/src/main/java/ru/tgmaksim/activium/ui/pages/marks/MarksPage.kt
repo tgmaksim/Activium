@@ -176,7 +176,9 @@ class MarksPage(param: String? = null) : MainFragment(param) {
         ui.lastMarks.setHasFixedSize(true)
         ui.lastMarks.adapter = lastMarksSkeletonAdapter
 
-        ui.buttonRatingText.text = null
+        ui.buttonClassRatingText.text = null
+        ui.buttonSchoolRatingText.text = null
+        ui.buttonGlobalRatingText.text = null
 
         ui.periodTable.layoutManager = LinearLayoutManager(
             requireContext(),
@@ -194,10 +196,16 @@ class MarksPage(param: String? = null) : MainFragment(param) {
         ui.yearTable.setHasFixedSize(true)
         ui.yearTable.adapter = subjectMarksYearSkeletonAdapter
 
-        ui.buttonRating.setOnClickListener {
+        ui.buttonClassRating.setOnClickListener {
             currentData?.ratingKey?.let {
                 onSubjectRating(it, classRating = true)
             }
+        }
+        ui.buttonSchoolRating.setOnClickListener {
+            onGlobalRating(school = true)
+        }
+        ui.buttonGlobalRating.setOnClickListener {
+            onGlobalRating(school = false)
         }
     }
 
@@ -219,7 +227,17 @@ class MarksPage(param: String? = null) : MainFragment(param) {
             classRating = classRating
         ).show(parentFragmentManager, SubjectRatingDialog.TAG)
 
-        marksViewModel.doneStudySubjectRating()
+        if (!classRating)
+            marksViewModel.doneStudySubjectRating()
+    }
+
+    private fun onGlobalRating(school: Boolean = false) {
+        SubjectRatingDialog(
+            ratingKey = "",
+            subject = null,
+            showNumber = true,
+            ratingType = if (school) RatingType.SCHOOL else RatingType.GLOBAL
+        ).show(parentFragmentManager, SubjectRatingDialog.TAG)
     }
 
     private fun onMarksRating(myMark: MarkLog, subject: String) {
@@ -425,7 +443,10 @@ class MarksPage(param: String? = null) : MainFragment(param) {
             ui.yearTable.requestLayout()
         }
 
-        ui.buttonRatingText.text = getString(R.string.class_rating)
+        ui.buttonClassRatingText.text = getString(R.string.class_rating)
+        ui.buttonSchoolRatingText.text = getString(R.string.school_rating)
+        ui.buttonGlobalRatingText.text = getString(R.string.global_rating)
+
         updateCurrentTable(currentTable)
 
         ui.buttonYearTable.setOnClickListener {
@@ -453,7 +474,9 @@ class MarksPage(param: String? = null) : MainFragment(param) {
         shouldAnimateShimmer = true
 
         ui.lastMarks.adapter = lastMarksSkeletonAdapter
-        ui.buttonRatingText.text = null
+        ui.buttonClassRatingText.text = null
+        ui.buttonSchoolRatingText.text = null
+        ui.buttonGlobalRatingText.text = null
         ui.periodTable.adapter = subjectMarksPeriodSkeletonAdapter
         ui.yearTable.adapter = subjectMarksYearSkeletonAdapter
 

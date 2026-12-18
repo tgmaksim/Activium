@@ -12,7 +12,8 @@ data class UiMarksOther(
     val isHighlighting: Boolean?,
     val marks: List<MarkLog>,
     val isOldMark: Boolean = false,
-    val isRatingUp: Boolean? = null
+    val isRatingUp: Boolean? = null,
+    val isEllipsis: Boolean = false
 )
 
 data class UiMarkLog(

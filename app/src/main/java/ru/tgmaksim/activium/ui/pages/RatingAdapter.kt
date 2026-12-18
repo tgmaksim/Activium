@@ -18,8 +18,41 @@ import ru.tgmaksim.activium.databinding.ItemMarksRatingBinding
 
 class RatingAdapter(
     private val showNumber: Boolean
-) : ListAdapter<UiMarksOther, RatingAdapter.ViewHolder>(Diff()) {
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
+) : ListAdapter<UiMarksOther, RecyclerView.ViewHolder>(Diff()) {
+    companion object {
+        private const val TYPE_PERSON = 0
+        private const val TYPE_ELLIPSIS = 1
+    }
+
+    override fun getItemViewType(position: Int): Int {
+        return if (getItem(position).isEllipsis)
+            TYPE_ELLIPSIS
+        else
+            TYPE_PERSON
+    }
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+        if (viewType == TYPE_ELLIPSIS) {
+            val textView = android.widget.TextView(parent.context).apply {
+                layoutParams = ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                )
+                gravity = android.view.Gravity.CENTER
+                text = "…"
+                textSize = 20f
+                setTextColor(
+                    androidx.core.content.ContextCompat.getColor(
+                        context,
+                        R.color.text_primary
+                    )
+                )
+                setPadding(0, 4.dp, 0, 4.dp)
+            }
+
+            return EllipsisViewHolder(textView)
+        }
+
         val ui = ItemMarksRatingBinding.inflate(
             LayoutInflater.from(parent.context),
             parent,
@@ -28,8 +61,11 @@ class RatingAdapter(
         return ViewHolder(ui)
     }
 
-    override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        holder.bind(getItem(position), showNumber)
+    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+        val item = getItem(position)
+
+        if (holder is ViewHolder)
+            holder.bind(item, showNumber)
     }
 
     class ViewHolder(val ui: ItemMarksRatingBinding) : RecyclerView.ViewHolder(ui.root) {
@@ -66,6 +102,12 @@ class RatingAdapter(
             }
         }
     }
+
+    private val Int.dp: Int
+        get() = (this * android.content.res.Resources.getSystem().displayMetrics.density).toInt()
+
+    class EllipsisViewHolder(view: android.widget.TextView) :
+        RecyclerView.ViewHolder(view)
 
     class Diff : DiffUtil.ItemCallback<UiMarksOther>() {
         override fun areItemsTheSame(a: UiMarksOther, b: UiMarksOther) = a == b

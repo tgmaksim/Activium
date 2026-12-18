@@ -37,11 +37,22 @@ class SubjectRatingViewModel : UiViewModel() {
         private const val CACHE_SUBJECT_RATING_NAME = "subject_rating"
     }
 
+    private fun getCacheParam(
+        ratingKey: String,
+        ratingType: RatingType
+    ): String {
+        return when (ratingType) {
+            RatingType.CLASS -> ratingKey
+            RatingType.SCHOOL -> "school"
+            RatingType.GLOBAL -> "global"
+        }
+    }
+
     fun resetError() {
         _marksState.setShownError()
     }
 
-    fun loadCacheMarksRatingStats(ratingKey: String) {
+    fun loadCacheMarksRatingStats(ratingKey: String, ratingType: RatingType = RatingType.CLASS) {
         val job = loadCacheMarksJob
         if (job?.isActive == true)
             return
@@ -53,8 +64,13 @@ class SubjectRatingViewModel : UiViewModel() {
                 val childId = SettingsManager.getActiveChildId()
 
                 try {
-                    val entity = CacheManager.read(childId, CACHE_SUBJECT_RATING_NAME, ratingKey)
-                        ?: throw CacheNullException()
+                    val cacheParam = getCacheParam(ratingKey, ratingType)
+
+                    val entity = CacheManager.read(
+                        childId,
+                        CACHE_SUBJECT_RATING_NAME,
+                        cacheParam
+                    ) ?: throw CacheNullException()
                     val marksRatingStats = json.decodeFromString<MarksSubjectRatingResult>(entity.value)
 
                     _marksData.value = marksRatingStats
@@ -65,7 +81,12 @@ class SubjectRatingViewModel : UiViewModel() {
                 } catch (e: Exception) {
                     if (e !is CacheNullException) {
                         Utilities.log(e, "Error at loadCacheMarksRatingStats")
-                        CacheManager.writeDnevnikCache(childId, CACHE_SUBJECT_RATING_NAME, param = ratingKey, value = "")
+                        CacheManager.writeDnevnikCache(
+                            childId,
+                            CACHE_SUBJECT_RATING_NAME,
+                            param = getCacheParam(ratingKey, ratingType),
+                            value = ""
+                        )
                     }
 
                     _marksState.setCacheSuccess()
@@ -76,7 +97,7 @@ class SubjectRatingViewModel : UiViewModel() {
         }
     }
 
-    fun loadCloudMarksRatingStats(ratingKey: String) {
+    fun loadCloudMarksRatingStats(ratingKey: String, ratingType: RatingType = RatingType.CLASS) {
         val job = loadCloudMarksJob
         if (job?.isActive == true)
             return
@@ -89,14 +110,20 @@ class SubjectRatingViewModel : UiViewModel() {
                 _marksData,
                 "marksRatingStats",
                 R.string.error_marks,
-                { Dnevnik.getMarksSubjectRating(ratingKey) },
+                {
+                    when (ratingType) {
+                        RatingType.CLASS -> Dnevnik.getMarksSubjectRating(ratingKey)
+                        RatingType.SCHOOL -> Dnevnik.getSchoolRating()
+                        RatingType.GLOBAL -> Dnevnik.getGlobalRating()
+                    }
+                },
                 { it.answer }
             ) {
                 it.answer ?: return@executeRequest
                 CacheManager.writeDnevnikCache(
                     childId,
                     CACHE_SUBJECT_RATING_NAME,
-                    param = ratingKey,
+                    param = getCacheParam(ratingKey, ratingType),
                     value = json.encodeToString(it.answer)
                 )
             }

@@ -10,3 +10,9 @@ data class UiMarksResult(
     val ratingKey: String?,
     val finalMarks: List<MarksSubjectFinal>
 )
+
+enum class RatingType {
+    CLASS,
+    SCHOOL,
+    GLOBAL
+}

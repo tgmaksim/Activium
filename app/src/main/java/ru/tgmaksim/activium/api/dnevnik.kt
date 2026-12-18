@@ -490,10 +490,11 @@ data class MarksSubjectRatingResult(
     override val classId: Int = CLASS_ID,
     val rating: List<MarksOther>,
     val oldMark: MarksOther?,
-    val isRatingUp: Boolean?
+    val isRatingUp: Boolean?,
+    val unrankedPosition: MarksOther?
 ) : ApiBase() {
     companion object {
-        const val CLASS_ID = 0x59
+        const val CLASS_ID = 0x69
     }
 
     init {
@@ -517,7 +518,7 @@ data class MarksSubjectRatingApiResponse(
     override val answer: MarksSubjectRatingResult?
 ) : ApiResponse() {
     companion object {
-        const val CLASS_ID = 0x5A
+        const val CLASS_ID = 0x6A
     }
 
     init {
@@ -610,13 +611,17 @@ object Dnevnik {
     private const val PATH_MARK_RATING_STATS = "getMarkRatingStats"
     private const val PATH_MARKS_SUBJECT_RATING = "getMarksSubjectRating"
     private const val PATH_FINAL_MARKS = "getFinalMarks"
+    private const val PATH_SCHOOL_RATING = "getSchoolRating"
+    private const val PATH_GLOBAL_RATING = "getGlobalRating"
 
     private const val SCHEDULE_VERSION = 1
     private const val LESSON_RATING_STATS_VERSION = 0
     private const val MARKS_VERSION = 0
     private const val MARK_RATING_STATS_VERSION = 1
-    private const val MARKS_SUBJECT_RATING_VERSION = 1
+    private const val MARKS_SUBJECT_RATING_VERSION = 2
     private const val FINAL_MARKS_VERSION = 0
+    private const val SCHOOL_RATING_VERSION = 0
+    private const val GLOBAL_RATING_VERSION = 0
 
     /**
      * Получение расписания на несколько дней с домашними заданиями, внеурочными занятиями и оценками с отметками о посещаемости
@@ -703,6 +708,20 @@ object Dnevnik {
     suspend fun getFinalMarks(): MarksFinalApiResponse {
         return Request.get(
             listOf(PATH_PREFIX, PATH_FINAL_MARKS, FINAL_MARKS_VERSION).joinToString("/"),
+            sessionId = SettingsManager.getSessionId()
+        )
+    }
+
+    suspend fun getSchoolRating(): MarksSubjectRatingApiResponse {
+        return Request.get(
+            listOf(PATH_PREFIX, PATH_SCHOOL_RATING, SCHOOL_RATING_VERSION).joinToString("/"),
+            sessionId = SettingsManager.getSessionId()
+        )
+    }
+
+    suspend fun getGlobalRating(): MarksSubjectRatingApiResponse {
+        return Request.get(
+            listOf(PATH_PREFIX, PATH_GLOBAL_RATING, GLOBAL_RATING_VERSION).joinToString("/"),
             sessionId = SettingsManager.getSessionId()
         )
     }

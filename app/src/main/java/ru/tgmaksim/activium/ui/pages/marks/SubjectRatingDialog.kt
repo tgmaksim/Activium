@@ -20,12 +20,14 @@ import ru.tgmaksim.activium.ui.pages.RatingAdapter
 import ru.tgmaksim.activium.ui.core.CacheDataLoadState
 import ru.tgmaksim.activium.api.MarksSubjectRatingResult
 import ru.tgmaksim.activium.databinding.RatingSheetBinding
+import ru.tgmaksim.activium.ui.core.UiMarksOther
 
 class SubjectRatingDialog(
     private val ratingKey: String,
     private val subject: String?,
     private val showNumber: Boolean,
-    private val classRating: Boolean = false
+    private val classRating: Boolean = false,
+    private val ratingType: RatingType = RatingType.CLASS
 ) : BottomSheetDialogFragment() {
     private lateinit var ui: RatingSheetBinding
 
@@ -81,7 +83,7 @@ class SubjectRatingDialog(
                     ratingViewModel.marksState.collect { state ->
                         when (state) {
                             CacheDataLoadState.Empty -> {
-                                ratingViewModel.loadCacheMarksRatingStats(ratingKey)
+                                ratingViewModel.loadCacheMarksRatingStats(ratingKey, ratingType)
                             }
 
                             CacheDataLoadState.CacheLoading -> {
@@ -89,12 +91,12 @@ class SubjectRatingDialog(
                             }
 
                             CacheDataLoadState.CacheSuccess -> {
-                                ratingViewModel.loadCloudMarksRatingStats(ratingKey)
+                                ratingViewModel.loadCloudMarksRatingStats(ratingKey, ratingType)
                             }
 
                             is CacheDataLoadState.CacheError -> {
                                 Utilities.showUiMessage(requireContext(), state.message)
-                                ratingViewModel.loadCloudMarksRatingStats(ratingKey)
+                                ratingViewModel.loadCloudMarksRatingStats(ratingKey, ratingType)
                             }
 
                             CacheDataLoadState.CloudLoading -> {
@@ -128,8 +130,16 @@ class SubjectRatingDialog(
     }
 
     private fun renderMarksRatingStats(data: MarksSubjectRatingResult) {
-        if (subject != null || classRating) {
-            ui.info.text = if (classRating) getString(R.string.class_rating_info) else getString(R.string.subject_rating_info, subject)
+        if (subject != null || classRating || ratingType != RatingType.CLASS) {
+            ui.info.text = if (classRating)
+                getString(R.string.class_rating_info)
+            else if (ratingType == RatingType.CLASS)
+                getString(R.string.subject_rating_info, subject)
+            else if (ratingType == RatingType.SCHOOL)
+                getString(R.string.school_rating_info)
+            else
+                getString(R.string.global_rating_info)
+
             ui.info.visibility = View.VISIBLE
         } else {
             ui.info.visibility = View.GONE
@@ -140,16 +150,62 @@ class SubjectRatingDialog(
         }
 
         val list = data.rating.toUi().toMutableList()
-        data.oldMark?.let { oldMark ->
-            if (oldMark.number == null) return@let
+        val lastTopNumber = data.rating.mapNotNull { it.number }.maxOrNull()
 
-            val mark = list.findLast { it.number != null && oldMark.number >= it.number }
-            if (mark != null)
+        val oldMark = data.oldMark?.takeIf { it.number != null }
+        val unrankedPosition = data.unrankedPosition
+
+        // Прошлое место, если оно входит в отображаемую часть рейтинга.
+        val oldMarkInTop = oldMark != null &&
+                lastTopNumber != null &&
+                oldMark.number!! <= lastTopNumber
+
+        if (oldMarkInTop) {
+            val mark = list.findLast {
+                it.number != null && oldMark.number >= it.number
+            }
+
+            if (mark != null) {
                 list.add(
                     list.indexOf(mark) + 1,
                     oldMark.toUi(true, isRatingUp = data.isRatingUp)
                 )
+            }
         }
+
+        if (unrankedPosition != null) {
+            // Разделитель между топом и остальными участниками
+            list.add(UiMarksOther(
+                number = null,
+                name = "…",
+                personKey = null,
+                isHighlighting = null,
+                marks = emptyList(),
+                isOldMark = false,
+                isRatingUp = null,
+                isEllipsis = true
+            ))
+
+            val currentPosition = unrankedPosition.toUi()
+
+            if (oldMark != null && !oldMarkInTop) {
+                val previousPosition = oldMark.toUi(
+                    true,
+                    isRatingUp = data.isRatingUp
+                )
+
+                if (oldMark.number!! < unrankedPosition.number!!) {
+                    list.add(previousPosition)
+                    list.add(currentPosition)
+                } else {
+                    list.add(currentPosition)
+                    list.add(previousPosition)
+                }
+            } else {
+                list.add(currentPosition)
+            }
+        }
+
         ratingAdapter.submitList(list.toList())
 
         // Временно закрыто

@@ -85,7 +85,9 @@
     <string name="error_lesson_rating_stats">Произошла ошибка при загрузке статистики урока</string>
 
     <string name="menu_item_marks">Оценки</string>
-    <string name="class_rating">📊 Рейтинг в классе</string>
+    <string name="class_rating">📊 В классе</string>
+    <string name="school_rating">📊 В школе</string>
+    <string name="global_rating">📊 Глобальный</string>
     <string name="old_mark_info">Прошлое место в рейтинге</string>
     <string name="marks_current">Текущий период</string>
     <string name="marks_year">Год</string>
@@ -93,6 +95,8 @@
     <string name="last_mark_detail">%1$s за %2$s</string>
     <string name="subject_rating_info">Рейтинг в классе по предмету %1$s</string>
     <string name="class_rating_info">Общий рейтинг в классе по всем предметам</string>
+    <string name="school_rating_info">Общий рейтинг в учреждении по всем предметам (обновляется каждый день)</string>
+    <string name="global_rating_info">Глобальный рейтинг по всем предметам среди пользователей Активиум (обновляется каждый день)</string>
     <string name="error_marks">Произошла ошибка при загрузке оценок</string>
 
     <string name="menu_item_school">Актив</string>
